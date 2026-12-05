@@ -1,173 +1,148 @@
-# Gestão Tech — Portal de Certificados
+# 🎓 Gestão Tech — Portal de Emissão e Validação de Certificados
 
-Site para **emitir e validar os certificados** das oficinas do projeto **Gestão Tech**, do
-Bacharelado em Sistemas de Informação do **IFBA — Campus Vitória da Conquista**.
+<p align="center">
+  <a href="https://gestao-tech.fly.dev/">
+    <img src="https://img.shields.io/badge/Acessar%20Portal-gestao--tech.fly.dev-7C3AED?style=for-the-badge&logo=flydotio&logoColor=white" alt="Portal Online" />
+  </a>
+</p>
 
-O participante informa nome, CPF e a oficina; o site localiza o certificado no banco de dados
-e entrega o PDF pronto para impressão, com código de validação e QR Code. Qualquer pessoa pode
-conferir a autenticidade de um certificado pela página de validação, sem login.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
+  <img src="https://img.shields.io/badge/Django-5.2%20LTS-092E20?style=for-the-badge&logo=django&logoColor=white" alt="Django 5.2" />
+  <img src="https://img.shields.io/badge/PostgreSQL-Neon-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
+  <img src="https://img.shields.io/badge/LibreOffice-PDF%20Engine-18A303?style=for-the-badge&logo=libreoffice&logoColor=white" alt="LibreOffice" />
+  <img src="https://img.shields.io/badge/Docker-Container-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?style=for-the-badge&logo=githubactions&logoColor=white" alt="GitHub Actions" />
+  <img src="https://img.shields.io/badge/Fly.io-Deploy-9470E8?style=for-the-badge" alt="Fly.io" />
+  <img src="https://img.shields.io/badge/Privacidade-SHA--256%20CPF%20(LGPD)-10B981?style=for-the-badge" alt="LGPD" />
+</p>
 
----
-
-## Para quem participou
-
-1. Acesse a página inicial e preencha **nome completo**, **CPF** e a **oficina**
-   (deixe em "Todas as oficinas" para ver todos os seus certificados).
-2. O site mostra um cartão por participação, indicando o papel: **ouvinte**, **ministrante**
-   ou **organizador(a)**.
-3. Clique em **Baixar PDF**. O arquivo sai em uma página, formato paisagem A4, pronto para
-   impressão ou envio digital.
-4. Não é preciso instalar nada, criar conta ou fazer login. Funciona no computador e no celular.
-
-Cada certificado traz:
-
-- nome completo e CPF parcialmente oculto (`***.123.456-**`);
-- a oficina, a data, a carga horária e o papel exercido;
-- um **código de validação** exclusivo (formato `OFC-XXXX-XXXX-XXXX`);
-- um **QR Code** que leva à página de conferência.
-
-## Para quem precisa conferir um certificado
-
-Na página **Validar certificado**, digite o código impresso no rodapé do documento (ou leia o
-QR Code). A resposta é imediata e mostra um destes estados:
-
-| Resultado | Significado |
-|---|---|
-| **Certificado válido** | emitido por este projeto; exibe nome, oficina, papel e carga horária |
-| **Não encontrado** | o código não existe — documento não emitido por nós |
-| **Cancelado** | o certificado existiu, mas foi revogado depois da emissão |
-
-A validação é pública, mas não lista participantes e nunca mostra o CPF.
+> Plataforma web para **emissão instantânea em PDF** e **validação pública por QR Code** dos certificados das oficinas do projeto **Gestão Tech**, do Bacharelado em Sistemas de Informação do **IFBA — Campus Vitória da Conquista**.
 
 ---
 
-## Como funciona por dentro
+## 🎯 O Problema e a Solução
 
-| Camada | Tecnologia |
-|---|---|
-| Aplicação | Python + Django 5.2 |
-| Banco de dados | PostgreSQL (Neon) em produção; SQLite no desenvolvimento |
-| Geração do PDF | modelo DOCX preenchido por tags + conversão pelo LibreOffice + recorte da 1ª página |
-| Interface | HTML/CSS puro, responsivo, com fontes próprias (sem CDN) |
-| Deploy | container Docker no Fly.io, com o LibreOffice dentro da imagem |
+Ao final de cada ciclo de oficinas universitárias, preencher manualmente modelos de certificados, exportar um a um em PDF e responder pedidos de segunda via consome horas da equipe organizadora — além de dificultar a verificação de autenticidade por coordenadores e empresas.
 
-O certificado não é uma imagem pronta: o servidor preenche um **modelo DOCX** (um para cada
-papel), substitui as tags `((NOME))`, `((CPF))`, `((OFICINA))`, `((CODIGO))`,
-`((DATA_EMISSAO))`, `((URL_VALIDACAO))` e `((QRCODE))`, converte em PDF e entrega apenas a
-primeira página. O PDF é gerado no momento do download — nunca fica armazenado.
-
-### Privacidade do CPF
-
-O CPF completo **não é gravado no banco**. São guardados apenas:
-
-- um **hash SHA-256** com uma chave secreta do servidor (usado para localizar o certificado);
-- os **6 dígitos do meio**, para montar `***.123.456-**` na tela e no documento.
-
-Por isso, quem esquece o CPF não pode ser atendido por busca no banco — é preciso o número
-informado no ato da inscrição.
-
-### Dados
-
-Duas tabelas sustentam o site:
-
-- **Oficinas** — as sete oficinas do projeto, com a equipe responsável. É daqui que sai a
-  caixa de seleção da página inicial.
-- **Participações** — uma linha por pessoa × oficina × papel, com o código de validação
-  exclusivo, a data de emissão e a marcação de revogação.
-
-A carga é **idempotente**: rodar a mesma planilha duas vezes atualiza os registros em vez de
-duplicá-los. Novos participantes e novas oficinas aparecem no site imediatamente, sem
-precisar publicar uma nova versão.
+No **Gestão Tech**, o participante informa **nome, CPF e oficina** (sem precisar criar conta ou senha) e baixa na hora seu certificado em **A4 paisagem** para cada papel exercido (*Ouvinte*, *Ministrante* ou *Organizador*). Qualquer instituição pode confirmar a veracidade lendo o **QR Code** ou digitando o código `OFC-XXXX-XXXX-XXXX`.
 
 ---
 
-## Rotas
+## 🔄 Como Funciona por Dentro (Arquitetura & Privacidade)
 
-| Rota | O que faz |
-|---|---|
-| `/` | formulário de emissão (nome, CPF com máscara, oficina) |
-| `POST /buscar/` | lista os certificados encontrados, um cartão por papel |
-| `/baixar/<token>/` | gera e entrega o PDF (link assinado, válido por 10 minutos) |
-| `/validar/` e `/validar/<CODIGO>/` | conferência pública do certificado |
-| `/admin/` | gestão de oficinas e participações (acesso restrito) |
-
----
-
-## Rodando o projeto
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env          # preencha DATABASE_URL, SECRET_KEY e CPF_PEPPER
-python manage.py migrate
-python manage.py seed_oficinas
-python manage.py seed_participantes --csv importacao/participantes.csv
-python manage.py runserver
+```mermaid
+flowchart TD
+    P[Participante informa Nome + CPF] -->|Rate Limit Anti-Varredura| B[Django 5.2 calcula SHA-256 + Pepper]
+    B --> DB[(PostgreSQL Neon<br/>Sem CPF em texto puro!)]
+    DB -->|Encontra Participações| C[Gera Token Assinado<br/>Validade: 10 minutos]
+    C -->|GET /baixar/token/| D[Preenche Modelo .DOCX<br/>python-docx + QR Code PIL]
+    D --> E[Conversão Headless<br/>LibreOffice + Recorte 1ª pág pypdf]
+    E --> F[Entrega PDF A4 na hora<br/>Zero armazenamento em disco]
 ```
 
-Requisitos: **Python 3.10+** (testado no 3.14), **LibreOffice** para a conversão do PDF e as
-fontes da pasta `fontes/` instaladas no sistema.
+### 🔒 Destaques de Segurança e LGPD
+- **CPF nunca é salvo completo no banco:** o sistema armazena apenas um **hash `SHA-256` temperado com `CPF_PEPPER` secreto** (para busca exata) e os **6 dígitos centrais** para exibir `***.123.456-**` no documento.
+- **Links de download efêmeros e assinados:** cada link `/baixar/<token>/` é assinado criptograficamente com `SECRET_KEY` e expira em **10 minutos**.
+- **Geração de PDF sob demanda (*stateless*):** o PDF é montado em diretório temporário no ato do clique e descartado imediatamente após a resposta HTTP.
+- **Importação CSV idempotente:** rodar `seed_participantes` duas vezes com a mesma planilha apenas atualiza registros existentes sem criar duplicatas.
+- **Conferência pública sem exposição:** a rota `/validar/<CODIGO>/` informa se o documento é **Válido**, **Cancelado** ou **Não encontrado**, sem listar nomes de terceiros nem expor CPF.
 
-### Variáveis de ambiente
+---
 
-| Variável | Para que serve |
-|---|---|
-| `DATABASE_URL` | conexão com o Postgres (vazio = SQLite local) |
-| `SECRET_KEY` | assinatura dos links de download e do CSRF |
-| `CPF_PEPPER` | sal do hash do CPF — **nunca trocar depois de popular o banco** |
-| `SITE_URL` | endereço público que entra no rodapé do certificado e no QR Code |
-| `DATA_LIBERACAO` | antes dessa data a busca responde "ainda não liberados" |
-| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` | domínio de produção |
-| `SOFFICE_BIN` | caminho do LibreOffice, quando não está no PATH (Windows) |
+## 🛠️ Linguagens, Ferramentas e Tecnologias Utilizadas
 
-### Comandos úteis
+Cada linguagem, biblioteca e ferramenta cumpre uma função bem definida no pipeline de emissão e validação:
 
+| Linguagem / Ferramenta | Categoria | Para que foi usada no projeto |
+| :--- | :--- | :--- |
+| **Python (`3.10+`)** | Linguagem Principal | Lógica de negócios, criptografia de CPF (`hashlib` + *pepper*), geração dinâmica de documentos, comandos administrativos de carga em lote (`manage.py`) e suíte de testes. |
+| **Django (`5.2 LTS`)** | Framework Web | Arquitetura MVT dos apps `certificados` e `emissao`, assinatura temporária de tokens (`django.core.signing`), proteção CSRF, ORM e painel administrativo restrito (`/admin/`). |
+| **PostgreSQL (Neon) & SQLite** | Bancos de Dados | `PostgreSQL` via `psycopg[binary]` e `dj-database-url` para persistência em produção; `SQLite` automático quando `DATABASE_URL` está vazio para facilitar o desenvolvimento local. |
+| **`python-docx`** | Manipulação de Documentos | Preenchimento dinâmico dos templates institucionais `.docx` (distintos para Ouvinte, Ministrante e Organizador), substituindo tags como `((NOME))`, `((CPF))`, `((OFICINA))` e `((CODIGO))`. |
+| **`qrcode` + `Pillow (PIL)`** | Código de Autenticidade | Geração em memória da imagem PNG do QR Code apontando direto para a URL pública de validação daquele certificado específico e inserção no `.docx`. |
+| **LibreOffice (`soffice --headless`)** | Motor de Renderização PDF | Conversão fiel do `.docx` preenchido para `.pdf` respeitando as fontes institucionais embutidas (`Inter`, `Montserrat` e `JetBrains Mono`). |
+| **`pypdf`** | Pós-processamento PDF | Garantia estrita de que o arquivo entregue ao usuário contenha exatamente a **1ª página A4 paisagem**, eliminando eventuais quebras residuais. |
+| **`django-ratelimit`** | Segurança de Borda | Limitação de requisições na busca e validação para impedir ataques automatizados de enumeração/varredura de CPFs. |
+| **HTML5, CSS3 & JS Vanilla** | Front-end | Templates responsivos (`emitir.html`, `resultado.html`, `validar.html`), máscara de CPF em tempo real (`app.js`) e fontes auto-hospedadas sem dependência de CDNs externas. |
+| **Gunicorn & WhiteNoise** | Servidor WSGI & Estáticos | Execução robusta da aplicação Python em produção e entrega comprimida/cacheada de CSS, JS, fontes e brasões direto pelo container. |
+| **Docker, GitHub Actions & Fly.io** | DevOps & Cloud | Imagem `Dockerfile` reproduzível contendo Python + LibreOffice + fontes tipográficas, pipeline de deploy automatizado (`.github/workflows/fly-deploy.yml`) e hospedagem no **Fly.io**. |
+
+---
+
+## 🧭 Principais Rotas da Aplicação
+
+| Rota | Método | Papel no Sistema |
+| :--- | :---: | :--- |
+| `/` | `GET` | Página inicial para consulta e emissão de certificados (Nome, CPF e Oficina). |
+| `/buscar/` | `POST` | Valida a entrada, consulta o hash do CPF e exibe um cartão para cada certificado localizado. |
+| `/baixar/<token>/` | `GET` | Valida o token assinado (10 min), renderiza o modelo `.docx` → `.pdf` na hora e inicia o download. |
+| `/validar/` e `/validar/<CODIGO>/` | `GET` | Conferência pública imediata de autenticidade via código digitado ou leitura do QR Code. |
+| `/admin/` | `GET/POST` | Gestão restrita de oficinas, participações e eventual revogação de certificados. |
+
+---
+
+## 🚀 Como Rodar Localmente
+
+### Pré-requisitos
+- **Python 3.10+** (compatível até Python 3.14);
+- **LibreOffice** instalado na máquina (`soffice` no `PATH` ou apontado em `SOFFICE_BIN` no `.env`).
+
+### Passo a passo
+
+1. **Clone o repositório e crie o ambiente virtual:**
+   ```bash
+   git clone https://github.com/jpedro-io/gestaotech.git
+   cd gestaotech
+   python -m venv .venv
+   source .venv/bin/activate  # No Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+
+2. **Configure o arquivo `.env`:**
+   ```bash
+   cp .env.example .env
+   ```
+   Preencha `SECRET_KEY` e `CPF_PEPPER` (deixe `DATABASE_URL` em branco se quiser rodar localmente com SQLite).
+
+3. **Execute as migrações e popule os dados iniciais:**
+   ```bash
+   python manage.py migrate
+   python manage.py seed_oficinas
+   python manage.py check_certificado   # Verifica LibreOffice, templates DOCX e fontes
+   ```
+
+4. **Inicie o servidor local:**
+   ```bash
+   python manage.py runserver
+   ```
+   Acesse **`http://localhost:8000`**.
+
+### Comandos Administrativos Úteis (`manage.py`)
 ```bash
-python manage.py seed_oficinas                              # cadastra as 7 oficinas
-python manage.py seed_participantes --csv arquivo.csv       # importa/atualiza participantes
+python manage.py seed_participantes --csv importacao/participantes.csv  # Importa/atualiza lote CSV
 python manage.py add_participante --nome "..." --cpf ... --oficina notion
-python manage.py exportar_participacoes                     # confere o que está no banco
-python manage.py check_certificado                          # testa LibreOffice, modelos e fontes
-python manage.py createsuperuser                            # acesso ao /admin/
-```
-
-Formato do CSV: `nome,cpf,oficina,papel`, com `papel` em `OUVINTE`, `MINISTRANTE` ou
-`ORGANIZADOR` e `oficina` igual ao nome exato cadastrado (ou `TODAS`).
-
-### Deploy
-
-```bash
-docker build -t gestao-tech .
-flyctl secrets set DATABASE_URL="..." CPF_PEPPER="..." SECRET_KEY="..."
-flyctl deploy
-```
-
-O container instala o LibreOffice, aplica as migrations e cadastra as oficinas ao iniciar.
-Como a conversão do PDF depende do LibreOffice **no servidor**, quem acessa o site não precisa
-instalar nada.
-
----
-
-## Estrutura
-
-```
-config/              configuração do Django
-certificados/        modelos, admin e comandos de carga (oficinas e participações)
-emissao/             telas, busca, geração do PDF e validação
-modelos_docx/        modelos do certificado (ouvinte, ministrante, organizador)
-fontes/              tipografia usada no documento e no site
-importacao/          planilhas/CSVs de participantes
+python manage.py exportar_participacoes                                 # Audita registros do banco
+python manage.py test                                                   # Executa os testes automatizados
 ```
 
 ---
 
-## Créditos
+## 📂 Estrutura do Projeto
 
-Projeto **Gestão Tech** — Bacharelado em Sistemas de Informação,
-Instituto Federal de Educação, Ciência e Tecnologia da Bahia (IFBA) — Campus Vitória da Conquista.
+```text
+gestaotech/
+├── config/                     # Configurações globais do Django 5.2, URLs raiz e WSGI
+├── certificados/               # Modelos (Oficina, Participacao), Admin, Migrations e comandos de carga CSV
+├── emissao/                    # Motor de busca por hash, geração DOCX -> PDF, QR Code, templates e CSS/JS
+├── Dockerfile & fly.toml       # Containerização com LibreOffice + fontes e manifesto de deploy Fly.io
+├── .github/workflows/          # Pipeline CI/CD de publicação automática (fly-deploy.yml)
+├── requirements.txt            # Dependências Python fixadas por faixa segura
+└── .env.example                # Guia comentado de todas as variáveis de ambiente
+```
 
-Apoio institucional: PROEX, UESB e FAINOR.
+---
 
-Dúvidas sobre certificados: **jprocha.tech@gmail.com**
+## 👤 Autor
 
-**João Pedro Campos Rocha** - Desenvolvedor do site e certificados
+Desenvolvido por **João Pedro Campos Rocha** ([`@jpedro-io`](https://github.com/jpedro-io)) · Bacharelado em Sistemas de Informação — **IFBA Campus Vitória da Conquista**.
